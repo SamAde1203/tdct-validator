@@ -13,7 +13,7 @@ TDCT was developed as part of the research paper:
 ## 📌 Overview
 
 TDCT (Trial Design Consistency Testing) is a modular, validator-driven framework that performs **unit-test–style checks** on clinical trial protocols.  
-It converts protocol content into structured YAML and automatically evaluates:
+It reads protocols already written in structured YAML and automatically evaluates:
 
 - Safety logic  
 - Eligibility rules  
@@ -29,7 +29,7 @@ This makes protocol review **systematic, reproducible, and computational** inste
 ## ⭐ Key Features
 
 ### ✔ Automated Protocol Scanning
-Converts raw protocol text into structured YAML and runs 20 validators.
+Reads a protocol written in YAML and runs the validators that apply to it, from a set of 20.
 
 ### ✔ Detects Critical Design Flaws
 Identifies:
@@ -40,21 +40,16 @@ Identifies:
 - measurement inconsistencies  
 - improper classifications  
 
-### ✔ Validated on Real Clinical Trials
-TDCT was tested on:
+### ✔ Example Trials
+The repository includes simplified, illustrative protocol files for three trials. TDCT currently reports:
 
 | Trial | Phase | N | Findings |
 |-------|-------|------|----------|
-| **HUNTER** | Ib/IIa | 60 | 7 findings |
-| **ACCORD** | III | 10,251 | 5 findings |
-| **SPRINT** | III | 9,361 | 7 findings |
+| **HUNTER** | Ib/IIa | 60 | 10 |
+| **ACCORD** | III | 10,251 | 5 |
+| **SPRINT** | III | 9,361 | 7 |
 
-### ✔ Research Impact
-Retrospective validation shows TDCT could have *prevented or flagged*:
-
-- Early ACCORD termination (USD 45M impact)  
-- SPRINT BP measurement controversy  
-- Safety risks in the first-in-human HUNTER trial  
+The files in `findings/` were prepared separately and are not output from this software, so they differ from these results. TDCT has not yet been independently validated.
 
 ---
 
@@ -64,7 +59,7 @@ Retrospective validation shows TDCT could have *prevented or flagged*:
 tdct-validator/
 ├── tdct/            # runner, utilities, validators, schema
 ├── protocols/       # HUNTER, ACCORD and SPRINT protocol YAML files
-├── findings/        # findings JSON files
+├── findings/        # separately prepared findings (not TDCT output)
 ├── examples/        # example input and the output TDCT produces from it
 ├── tests/           # automated tests
 ├── CITATION.cff
@@ -89,7 +84,8 @@ pip install -r requirements.txt
 python -m tdct --protocol protocols/hunter_protocol.yaml --out hunter_results.json
 ```
 
-Without `--out`, results are saved to `findings/<trial_id>_findings.json`.
+Without `--out`, results are saved to `findings/<trial_id>_findings.json`,
+named by trial ID.
 Each validator runs only when it applies to the protocol. Any validator that
 fails is listed under `errors` in the output.
 
@@ -123,7 +119,7 @@ GitHub: https://github.com/SamAde1203/tdct-validator
 
 Zenodo archive (DOI): https://doi.org/10.5281/zenodo.17844210
 
-All protocol schemas, validators, and replication files for HUNTER, ACCORD, and SPRINT are included in the release.
+The protocol schema, validators, and illustrative protocol files for HUNTER, ACCORD, and SPRINT are included in the release.
 
 ## 🤝 Contributing
 We welcome contributions including:
