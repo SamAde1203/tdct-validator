@@ -1,53 +1,34 @@
-# example_input.yaml
-# Minimal example protocol for TDCT demonstration
+# Minimal example protocol for TDCT demonstration (fictional trial)
 
-meta:
-  trial_id: "DEMO-001"
-  title: "Example Pilot Study"
-  acronym: "DEMO"
-  phase: "I"
-  indication: "Hypertension"
+trial_id: DEMO-001
+name: "Example Pilot Study"
+indication: "Hypertension"
 
 population:
   age_min: 40
   age_max: 75
-  sex: "all"
 
 eligibility:
-  inclusion:
-    - "Diagnosed hypertension"
-  exclusion:
-    - "Severe hypoglycaemia within past 24 months"   # correct safety exclusion
+  exclusions:
+    - recent_mi_6m
+    - recent_stroke_6m
+    - unstable_angina
 
 intervention:
-  arms:
-    - arm_id: "A"
-      name: "Investigational Drug"
-      type: "active"
-      route: "oral"
-      doses:
-        - level_id: 1
-          dose: "20 mg"
-          frequency: "once_daily"
-      glucose_lowering: false
+  is_first_in_human: false
+  glucose_lowering: false
 
 endpoints:
-  primary:
-    name: "Blood pressure reduction"
-    type: "efficacy"
-    timepoint: "12 weeks"
+  primary: "Systolic blood pressure"
+  all:
+    - "Systolic blood pressure"
 
 measurement:
-  bp_measurement:
-    specified: false            # Triggers SPRINT-style validator
-    method: null                # Missing measurement details
+  bp:
+    method: null          # missing on purpose: MEA-BP-001 fires
 
-safety:
-  dmc_required: true
-  stopping_rules:
-    trial_level:
-      - "Any drug-related death"
-
-metadata_tdct:
-  created_by: "Sam Adeyemi"
-  created_on: "2025-05-01"
+statistics:
+  powered_for: "Systolic blood pressure"
+  subgroup_analyses:
+    - "sex"               # no power calculation: END-SUB-001 fires
+  subgroup_power: {}

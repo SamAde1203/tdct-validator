@@ -33,7 +33,7 @@ class PrimaryEndpointPowerAlignmentValidator(BaseValidator):
             )
 
         # Handle case where protocol claims 'not powered for efficacy' but labels efficacy endpoint primary
-        if primary and stats.get("powered_for") is None and "efficacy" in primary.lower():
+        if isinstance(primary, str) and stats.get("powered_for") is None and "efficacy" in primary.lower():
             if stats.get("claims_not_powered_for_efficacy"):
                 findings.append(
                     self.major(
@@ -124,7 +124,7 @@ class EndpointClassificationValidator(BaseValidator):
         secondary = set(endpoints.get("secondary", []))
         exploratory = set(endpoints.get("exploratory", []))
 
-        if primary and primary in exploratory:
+        if isinstance(primary, str) and primary in exploratory:
             findings.append(
                 self.major(
                     "001",

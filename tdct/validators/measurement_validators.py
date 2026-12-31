@@ -82,7 +82,7 @@ class LifestyleInterventionStandardisationValidator(BaseValidator):
                     f"Lifestyle manual '{referenced_manual}' is referenced but not present in appendices.",
                     "Provide the referenced lifestyle intervention manual or remove the reference.",
                     "Site-to-site variability in lifestyle advice and confounding of drug efficacy signals.",
-                    context={"referenced_manual": referenced_manual, "appendices": list(available_appendices)},
+                    context={"referenced_manual": referenced_manual, "appendices": sorted(available_appendices)},
                 )
             )
         return findings

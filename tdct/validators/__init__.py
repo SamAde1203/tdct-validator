@@ -69,3 +69,9 @@ ALL_VALIDATORS = [
     PhaseDesignationValidator(),
     ConsentSubstudyHierarchyValidator(),
 ]
+
+
+def get_validators():
+    """Return the validators the TDCT runner should execute."""
+    return list(ALL_VALIDATORS)
+

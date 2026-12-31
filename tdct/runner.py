@@ -10,11 +10,16 @@ TDCT Runner
 from __future__ import annotations
 
 import argparse
+import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any, Dict, List, Protocol
 
-from .utils import (
+if __package__ in (None, ""):
+    # Allow `python tdct/runner.py ...` as well as `python -m tdct ...`
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from tdct.utils import (
     compute_severity_counts,
     get_trial_id,
     info,
@@ -27,7 +32,7 @@ class Validator(Protocol):
     """
     Minimal protocol for TDCT validators.
 
-    A validator can optionally implement a `trigger` method
+    A validator can optionally implement `should_run(protocol) -> bool`
     and must implement `validate(protocol) -> list[dict]` OR a single dict.
     """
 
@@ -99,20 +104,33 @@ class TDCTRunner:
               "trial_id": ...,
               "total_findings": int,
               "severity_counts": {...},
-              "findings": [...]
+              "findings": [...],
+              "errors": [...]   # validators that failed to complete
             }
         """
         trial_id = get_trial_id(protocol)
         info(f"Running TDCT on trial: {trial_id}")
+        if "arms" in (protocol.get("intervention") or {}):
+            info(
+                "WARNING: this file uses the nested 'intervention.arms' layout, which "
+                "the validators do not read yet. See protocols/ for the supported "
+                "layout. A low finding count here does not mean the design is sound."
+            )
         all_findings: List[Dict[str, Any]] = []
+        errors: List[Dict[str, str]] = []
 
         for v in self.validators:
             v_name = getattr(v, "id", v.__class__.__name__)
-            info(f"  -> Validator: {v_name}")
             try:
+                should_run = getattr(v, "should_run", None)
+                if should_run is not None and not should_run(protocol):
+                    info(f"  -- Not applicable: {v_name}")
+                    continue
+                info(f"  -> Validator: {v_name}")
                 result = v.validate(protocol)
             except Exception as exc:  # noqa: BLE001 - explicit, local catch
                 info(f"    !! Validator {v_name} raised an exception: {exc}")
+                errors.append({"validator_id": v_name, "error": str(exc)})
                 continue
 
             if result is None:
@@ -137,6 +155,7 @@ class TDCTRunner:
             "total_findings": total,
             "severity_counts": severity_counts,
             "findings": all_findings,
+            "errors": errors,
         }
 
     @staticmethod
@@ -191,7 +210,7 @@ def main() -> None:
     CLI entry point.
 
     Example:
-        python -m tdct.runner --protocol protocols/hunter_protocol.yaml
+        python -m tdct --protocol protocols/hunter_protocol.yaml
     """
     parser = argparse.ArgumentParser(
         description="TDCT – Trial Design Consistency Testing"
