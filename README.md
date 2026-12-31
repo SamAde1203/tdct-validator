@@ -29,7 +29,7 @@ This makes protocol review **systematic, reproducible, and computational** inste
 ## ⭐ Key Features
 
 ### ✔ Automated Protocol Scanning
-Converts raw protocol text into structured YAML and runs >20 validators.
+Converts raw protocol text into structured YAML and runs 20 validators.
 
 ### ✔ Detects Critical Design Flaws
 Identifies:
@@ -60,36 +60,18 @@ Retrospective validation shows TDCT could have *prevented or flagged*:
 
 ## 📁 Repository Structure
 
+```text
 tdct-validator/
-│
-├── tdct/
-│ ├── init.py
-│ ├── runner.py
-│ ├── utils.py
-│ ├── validators/
-│ └── schema/
-│
-├── protocols/
-│ ├── hunter_protocol.yaml
-│ ├── accord_protocol.yaml
-│ └── sprint_protocol.yaml
-│
-├── findings/
-│ ├── hunter_findings.json
-│ ├── accord_findings.json
-│ └── sprint_findings.json
-│
-├── examples/
-│ ├── example_input.yaml
-│ └── example_output.json
-│
+├── tdct/            # runner, utilities, validators, schema
+├── protocols/       # HUNTER, ACCORD and SPRINT protocol YAML files
+├── findings/        # findings JSON files
+├── examples/        # example input and the output TDCT produces from it
+├── tests/           # automated tests
 ├── CITATION.cff
 ├── requirements.txt
 ├── LICENSE
 └── README.md
-
-yaml
-Copy code
+```
 
 ---
 
@@ -99,65 +81,42 @@ Copy code
 git clone https://github.com/SamAde1203/tdct-validator.git
 cd tdct-validator
 pip install -r requirements.txt
-▶ Running TDCT
-Validate any protocol YAML:
+```
 
-bash
-Copy code
-python tdct/runner.py --protocol protocols/hunter_protocol.yaml
-Findings will be saved to findings/ in JSON format.
+## ▶ Running TDCT
 
-🧩 Example YAML (Simplified)
-yaml
-Copy code
-eligibility:
-  age_min: 30
-  age_max: 60
-  exclusions:
-    - severe_hypoglycemia_12m
+```bash
+python -m tdct --protocol protocols/hunter_protocol.yaml --out hunter_results.json
+```
 
-intervention:
-  doses:
-    - 500mg
-    - 1000mg
-    - 1500mg
+Without `--out`, results are saved to `findings/<trial_id>_findings.json`.
+Each validator runs only when it applies to the protocol. Any validator that
+fails is listed under `errors` in the output.
 
-endpoints:
-  primary: safety
-  secondary:
-    - HbA1c
-    - fasting_glucose
+## 🧩 Protocol format
 
-measurement:
-  BP_method: "not_specified"
-🔍 Example Safety Validator
-python
-Copy code
-class HypoglycemiaRiskValidator(BaseValidator):
-    trigger = lambda p: p.population.age_max >= 65 and p.intervention.glucose_lowering
+Use the files in `protocols/` or `examples/example_input.yaml` as your template.
+The nested layout in `tdct/schema/protocol_schema.yaml` is not yet read by the
+validators.
 
-    def validate(self, protocol):
-        exclusion = protocol.eligibility.exclusions
-        if "severe_hypoglycemia_24m" not in exclusion:
-            return self.critical(
-                code="SAF-001",
-                message="Missing severe hypoglycemia exclusion (24 months).",
-                recommendation="Add exclusion: severe hypoglycemia within 24 months.",
-                predicted_outcome="High risk of mortality in elderly on glucose-lowering therapy."
-            )
-📜 License
+## ✅ Tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+## 📜 License
+
 TDCT is released under the MIT License.
-Commercial and academic use permitted with attribution.
 
-📖 Citation
+## 📖 Citation
+
 If you use TDCT in your research, please cite:
 
-scss
-Copy code
-Adeyemi, S. (2025).
-TDCT – Trial Design Consistency Testing (Version 1.0.0) [Computer software].
-Zenodo. https://doi.org/10.5281/zenodo.17844210
-🧾 Software Availability Statement (for your paper)
+> Adeyemi, S. (2025). TDCT – Trial Design Consistency Testing (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.17844210
+
+## 🧾 Software Availability Statement (for your paper)
 TDCT v1.0.0 is openly available under the MIT License at:
 
 GitHub: https://github.com/SamAde1203/tdct-validator
@@ -166,20 +125,17 @@ Zenodo archive (DOI): https://doi.org/10.5281/zenodo.17844210
 
 All protocol schemas, validators, and replication files for HUNTER, ACCORD, and SPRINT are included in the release.
 
-🤝 Contributing
+## 🤝 Contributing
 We welcome contributions including:
 
-New validators
-
-Auto-extraction NLP modules
-
-Protocol schemas
-
-TA-specific validator packs (oncology, CNS, paediatrics)
+- New validators
+- Auto-extraction NLP modules
+- Protocol schemas
+- TA-specific validator packs (oncology, CNS, paediatrics)
 
 Submit a pull request or open an issue.
 
-🙏 Acknowledgments
+## 🙏 Acknowledgments
 TDCT was created independently by Sam Adeyemi, MSc (UK).
 No institutional funding was used.
 

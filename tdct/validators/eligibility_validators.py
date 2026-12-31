@@ -42,7 +42,7 @@ class TreatmentNaiveDefinitionValidator(BaseValidator):
     code_prefix = "ELG-NAIVE"
 
     def should_run(self, protocol: Protocol) -> bool:
-        return "treatment_naive" in protocol.get("population", {})
+        return bool(protocol.get("population", {}).get("treatment_naive"))
 
     def validate(self, protocol: Protocol) -> List[Finding]:
         findings: List[Finding] = []

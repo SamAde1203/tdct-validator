@@ -9,7 +9,7 @@ authors:
     affiliation: "Independent Researcher, United Kingdom"
 
 version: "1.0.0"
-doi: "10.5281/zenodo.xxxxxxx"   # Insert real Zenodo DOI when minted
+doi: "10.5281/zenodo.17844210"
 date-released: "2025-05-27"
 license: "MIT"
 
@@ -23,4 +23,4 @@ keywords:
   - safety analysis
   - protocol design
 
-repository-code: "https://github.com/<YOUR_USERNAME>/tdct-validator"
+repository-code: "https://github.com/SamAde1203/tdct-validator"

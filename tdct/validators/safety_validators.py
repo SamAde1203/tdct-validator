@@ -38,7 +38,7 @@ class HypoglycemiaRiskValidator(BaseValidator):
                     "Hypoglycaemia exclusion window is limited to 12 months in an elderly, glucose-lowering intensive trial.",
                     "Extend exclusion to at least 24 months OR lower maximum age threshold OR add continuous glucose monitoring requirements.",
                     "Elevated risk of severe hypoglycaemia and mortality in elderly participants.",
-                    context={"current_exclusions": list(exclusions)},
+                    context={"current_exclusions": sorted(exclusions)},
                 )
             )
         elif not has_12m and not has_24m:
@@ -48,7 +48,7 @@ class HypoglycemiaRiskValidator(BaseValidator):
                     "No explicit exclusion for prior severe hypoglycaemia in an elderly, glucose-lowering intensive trial.",
                     "Add exclusion for severe hypoglycaemia (requiring third-party assistance) within the past 24 months.",
                     "High likelihood of hypoglycaemia-related serious adverse events and potential trial termination.",
-                    context={"current_exclusions": list(exclusions)},
+                    context={"current_exclusions": sorted(exclusions)},
                 )
             )
 
@@ -129,7 +129,7 @@ class AEExclusionCoverageValidator(BaseValidator):
                         "Core cardiovascular safety exclusions are missing for a high-risk cardiometabolic trial.",
                         "Add exclusions for recent MI, stroke, or unstable angina according to guideline-based safety thresholds.",
                         "Increased risk of preventable serious cardiovascular events during the trial.",
-                        context={"missing_exclusions": list(missing)},
+                        context={"missing_exclusions": sorted(missing)},
                     )
                 )
 

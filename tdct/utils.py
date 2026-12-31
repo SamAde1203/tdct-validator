@@ -86,7 +86,7 @@ def compute_severity_counts(findings: List[Dict[str, Any]]) -> Dict[str, int]:
 
 def get_trial_id(protocol: Dict[str, Any]) -> str:
     """
-    Extract trial_id from the protocol metadata.
+    Extract trial_id from the top level or the `meta` block.
 
     Falls back to 'UNKNOWN_TRIAL' if not present.
 
@@ -99,7 +99,7 @@ def get_trial_id(protocol: Dict[str, Any]) -> str:
     str
     """
     meta = protocol.get("meta", {}) or {}
-    trial_id = meta.get("trial_id") or meta.get("acronym") or "UNKNOWN_TRIAL"
+    trial_id = protocol.get("trial_id") or meta.get("trial_id") or meta.get("acronym") or "UNKNOWN_TRIAL"
     return str(trial_id)
 
 
